@@ -566,3 +566,34 @@ first, backfill 2017-2024 only if that test passes.
   `JosefWagner/halo_azml/...` prefix unchanged (a resubmitted job writes
   a fresh working copy there; promotion to `shared/` stays a deliberate,
   separate step, not automatic).
+
+- 2026-08-24: **Renamed the `shared/halo_azml/` folder architecture to
+  `shared/ebrd_tillage/`** (project name is EBRD tillage detection, not
+  a "halo"/"azml" internal codename - `JosefWagner/halo_azml/` was already
+  empty per the entry above, so only the `shared/` prefix was in scope).
+  Blob storage has no atomic rename, so this was a verified copy-then-
+  delete via `az storage copy` (AAD auth, server-side, no local egress):
+  - First attempt used `azcopy copy ".../shared/halo_azml" ".../shared/ebrd_tillage" --recursive`
+    (no trailing wildcard on the source), which nested the whole tree one
+    level too deep as `shared/ebrd_tillage/halo_azml/...` - azcopy copies
+    the source *folder* into the destination unless the source path ends
+    in `/*`, in which case it copies the folder's *contents* directly.
+    Caught by inspecting the destination structure (not just counts, since
+    a folder-object off-by-one in the count didn't distinguish the two
+    cases), deleted the mis-nested copy (`az storage fs directory delete`
+    - plain blob delete leaves empty HNS directory objects behind, same
+    issue as the 2026-08-21 cleanup above), and re-ran with the correct
+    `.../shared/halo_azml/*` source pattern.
+  - Verified before deleting the original: byte-for-byte match on file
+    count (8,920) and total size (85,364,376,272 bytes / 79.50GB) between
+    `shared/halo_azml/` and `shared/ebrd_tillage/`, plus MD5 checksum
+    comparison (via local download, not just Azure's copy-preserved
+    metadata) of one real S1 parquet and one real S2 parquet, both exact
+    matches.
+  - Deleted `shared/halo_azml/` (`az storage fs directory delete`, same
+    HNS reasoning as above) only after the above verification passed.
+  - Updated all references to the old path: the `fields` and `samples`
+    input/output paths in every `azureml/*.yml` job spec (6 files), and
+    the base-data path constants (`S2_DATA_DIR`, `S1_DATA_DIR`,
+    `FIELDS_PATH`) plus the mount-point description in the markdown intro
+    of `notebooks/ml_data_entrypoint.ipynb`.

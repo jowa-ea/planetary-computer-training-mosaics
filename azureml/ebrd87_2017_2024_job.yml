@@ -36,9 +36,9 @@ experiment_name: halo-sentinel2-cloudmask-backfill
 inputs:
   fields:
     type: uri_folder
-    path: azureml://datastores/rise_data/paths/shared/halo_azml/fields/
+    path: azureml://datastores/rise_data/paths/shared/ebrd_tillage/fields/
 
 outputs:
   samples:
     type: uri_folder
-    path: azureml://datastores/rise_data/paths/JosefWagner/halo_azml/full87_2017_2024/planetary_computer_samples/
+    path: azureml://datastores/rise_data/paths/JosefWagner/ebrd_tillage/full87_2017_2024/planetary_computer_samples/

@@ -29,9 +29,9 @@ experiment_name: halo-sentinel1-test
 inputs:
   fields:
     type: uri_folder
-    path: azureml://datastores/rise_data/paths/shared/halo_azml/fields/
+    path: azureml://datastores/rise_data/paths/shared/ebrd_tillage/fields/
 
 outputs:
   samples:
     type: uri_folder
-    path: azureml://datastores/rise_data/paths/JosefWagner/halo_azml/test_full87_s1_2025/planetary_computer_samples/
+    path: azureml://datastores/rise_data/paths/JosefWagner/ebrd_tillage/test_full87_s1_2025/planetary_computer_samples/
